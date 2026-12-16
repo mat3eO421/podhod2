@@ -693,9 +693,15 @@ body {
   flex:1 1 0;width:100%;margin:0 auto;overflow:auto;
   overscroll-behavior:contain;scroll-padding-block:12px;
 }
-.mobile-nav {order:2;flex:none;padding:7px 4px}
+.mobile-nav {
+  order:2;flex:none;
+  /* Extend the background to the edge, keeping taps above the home indicator. */
+  margin-bottom:calc(0px - var(--safe-bottom));
+  padding:3px 4px max(3px,var(--safe-bottom));
+}
 .rest-timer {order:1;flex:none;margin:5px auto;box-shadow:none;padding:6px 12px;border-radius:16px}
 .rest-timer button {min-width:44px}
+.training .rest-timer {margin-bottom:max(0px,5px - var(--safe-bottom));padding-block:4px}
 .typing .mobile-nav,.typing .rest-timer {display:none}
 .typing {padding-bottom:0}
 .toast {pointer-events:none;max-width:calc(100% - var(--safe-left) - var(--safe-right) - 24px)}
@@ -747,7 +753,7 @@ dialog.day-preview {padding:0;overflow:hidden}
 @media(max-width:850px) {
   .program-detail,.training-layout,.progress-columns,.settings-grid {grid-template-columns:minmax(0,1fr)}
   .training main {padding-bottom:16px}
-  .mobile-nav .nav-link {min-height:46px}
+  .mobile-nav .nav-link {min-height:44px;gap:3px;padding-block:0}
   .training-main .btn.small,.tool-row .btn,.day-tab,.training-head .btn {min-height:44px}
   .weight-tools .btn {padding-inline:7px}
   .program-detail .section-top {flex-wrap:wrap}
@@ -788,7 +794,7 @@ dialog.day-preview {padding:0;overflow:hidden}
   .mobile-nav .nav-link {font-size:10px}
 }
 @media(orientation:landscape) and (max-height:540px){
-  .mobile-nav {padding-block:1px}
+  .mobile-nav {padding-block:1px max(1px,var(--safe-bottom))}
   .mobile-nav .nav-link {flex-direction:row;gap:8px;min-height:44px}
   .rest-timer {margin:2px auto;padding-block:2px}
   .day-preview {max-width:670px}
