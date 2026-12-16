@@ -684,10 +684,23 @@ progress::-moz-progress-bar {background:var(--orange)}
 }
 @supports(height:100dvh){:root {--view-height:100dvh}}
 html {overflow:hidden}
+/* A Home Screen launch can start with a short layout viewport in WebKit.
+   The root itself must request the full height, including during keyboard use. */
+html.installed {
+  height:100vh;
+  --view-height:100vh;
+  --cutoff:0px;
+  background:var(--bg);
+}
 body {
   position:fixed;inset:0;
   display:flex;flex-direction:column;overflow:hidden;
   padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+html.installed body:not(.typing) {
+  position:relative;
+  height:100vh;
+  padding-bottom:max(var(--safe-bottom),var(--cutoff));
 }
 .shell {
   flex:1 1 0;width:100%;margin:0 auto;overflow:auto;
@@ -695,9 +708,14 @@ body {
 }
 .mobile-nav {
   order:2;flex:none;
-  /* Extend the background to the edge, keeping taps above the home indicator. */
-  margin-bottom:calc(0px - var(--safe-bottom));
-  padding:3px 4px max(3px,var(--safe-bottom));
+  padding:3px 4px max(3px,var(--safe-bottom),calc(var(--cutoff,0px) + 3px));
+  border-top:0;
+  backdrop-filter:none;
+}
+@media(max-width:850px) {
+  /* The navigation owns the bottom inset exactly once. */
+  body:not(.training),html.installed body:not(.training) {padding-bottom:0}
+  html.installed:has(body:not(.training,.typing)) {background:var(--panel)}
 }
 .rest-timer {order:1;flex:none;margin:5px auto;box-shadow:none;padding:6px 12px;border-radius:16px}
 .rest-timer button {min-width:44px}
@@ -794,7 +812,7 @@ dialog.day-preview {padding:0;overflow:hidden}
   .mobile-nav .nav-link {font-size:10px}
 }
 @media(orientation:landscape) and (max-height:540px){
-  .mobile-nav {padding-block:1px max(1px,var(--safe-bottom))}
+  .mobile-nav {padding-block:1px max(1px,var(--safe-bottom),calc(var(--cutoff,0px) + 1px))}
   .mobile-nav .nav-link {flex-direction:row;gap:8px;min-height:44px}
   .rest-timer {margin:2px auto;padding-block:2px}
   .day-preview {max-width:670px}

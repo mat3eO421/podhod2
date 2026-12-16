@@ -400,7 +400,9 @@ function progress(){const h=state.history;if(!h.length)return header('Твой �
   <section class="panel chart-panel"><div class="section-top"><h2>Динамика упражнения</h2><select id="chart-select" aria-label="Упражнение для графика">${available.map(e=>`<option value="${esc(e.id)}" ${e.id===selectedExercise?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>${goalSummary()}<div class="periods">${[30,90,365,0].map((days,i)=>button('period',['30 дней','90 дней','Год','Всё время'][i],`data-days="${days}" aria-pressed="${chartDays===days}"`)).join('')}</div>${chart(pointsById.get(selectedExercise)||[])}</section><div class="progress-columns"><section class="panel"><div class="section-top"><h2>Личные рекорды</h2>${icon('trophy')}</div>${available.map(e=>{const pts=pointsById.get(e.id),w=Math.max(...pts.map(p=>p.w));return `<div class="record"><span>${esc(e.name)}</span><b>${w?fmt(w)+' кг':Math.max(...pts.map(p=>p.reps))+' повт.'}</b></div>`;}).join('')}</section><section class="panel"><div class="section-top"><h2>Мышцы упражнения</h2></div>
   <h3>${esc(selected?.name||"")}</h3>
   ${selected?MuscleMap.exercise(selected):""}</section></div>`;}
-function settings(){return header('Настройки','Звук, установка и резервные копии.')+`<div class="settings-grid">
+function settings(){
+  const mode=document.documentElement.classList.contains('installed')?'Веб-приложение':'Браузер';
+  return header('Настройки',`Подход · Версия 15 · ${mode}`)+`<div class="settings-grid">
 <section class="panel preferences"><h2>Мой профиль</h2>
 <label>Имя<input id="nickname" maxlength="24" placeholder="Как тебя зовут?" value="${esc(state.nickname||'')}"></label>
 <label>Цель на неделю<select id="weekly-goal">${Array.from({length:7},(_,i)=>`<option value="${i+1}" ${weeklyGoal()===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label>
@@ -417,8 +419,18 @@ function showDialog(html){
 function closeDialog(){$('#dialog').close();editing=null;}
 function unlockSound(){if(!state.sound)return;try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});}catch(e){}}
 function beep(){if(!state.sound)return;try{unlockSound();if(!audioContext)return;const o=audioContext.createOscillator(),g=audioContext.createGain();o.connect(g);g.connect(audioContext.destination);o.frequency.value=650;g.gain.setValueAtTime(.1,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.6);o.start();o.stop(audioContext.currentTime+.6);}catch(e){}}
-// Standalone iOS can report a visual viewport shorter than the app by the
-// status bar height. Only constrain the layout while editing with a keyboard.
+// Leave the root at 100vh while WebKit expands the Home Screen window.
+// If the drawable area is still short, keep controls inside it.
+function fitInstalledWindow(){
+  const root=document.documentElement;
+  if(!root.classList.contains('installed'))return;
+  const delta=Math.max(0,Math.round(root.getBoundingClientRect().height)-innerHeight);
+  const top=parseFloat(getComputedStyle(document.body).paddingTop);
+  // An opaque status bar sits outside the page. Keep the home inset in that case.
+  const bottom=parseFloat(getComputedStyle(root).getPropertyValue('--safe-bottom'))||0;
+  const inset=delta>0 && top===0 ? delta+bottom : delta;
+  root.style.setProperty('--cutoff',inset+'px');
+}
 function fitViewport(){
   const view=window.visualViewport;
   const root=document.documentElement;
@@ -429,6 +441,7 @@ function fitViewport(){
   if(!typing){
     root.style.removeProperty('--view-height');
     root.style.removeProperty('--view-top');
+    fitInstalledWindow();
     return;
   }
   root.style.setProperty('--view-height',view.height+'px');
@@ -439,6 +452,9 @@ function fitViewport(){
 }
 window.addEventListener('pageshow',fitViewport);
 window.addEventListener('resize',fitViewport);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)fitViewport();
+});
 window.visualViewport?.addEventListener('resize',fitViewport);
 window.visualViewport?.addEventListener('scroll',fitViewport);
 document.addEventListener('focusin',fitViewport);
@@ -1050,4 +1066,4 @@ document.addEventListener('click',ev=>{
 
 setInterval(tick,1000);
 render();
-if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});}
