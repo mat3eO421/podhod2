@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f7f2">
+  <meta name="theme-color" content="#101012">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Подход">
-  <meta name="description" content="Твой тренировочный ритм. Программа на три дня, дневник подходов и личный прогресс.">
+  <meta name="description" content="Твой тренировочный ритм. Твоя программа, дневник подходов и личный прогресс.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -33,6 +33,7 @@
   <dialog id="dialog"><div id="dialog-content"></div></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <input id="import-file" type="file" accept="application/json,.json" hidden>
+  <script src="./muscles.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

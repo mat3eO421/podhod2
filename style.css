@@ -8,10 +8,10 @@
   --muted: #555e52;
   --dim: #60695c;
   --accent: #a73c17;
-  --orange: #ff794c;
+  --orange: #ff7142;
   --wash: #ffebe2;
   --on-action: white;
-  --radius: 18px;
+  --radius: 22px;
   --font: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --gap: 20px;
   color-scheme: light;
@@ -79,7 +79,7 @@ h3{font-size:17px;font-weight:700;letter-spacing:-.4px}
 .hero-meta{display:flex;gap:15px;font-size:11px;margin:19px 0 22px}
 .hero-meta span{display:flex;align-items:center;gap:5px}
 .hero-meta .icon{width:15px;height:15px}
-.btn{background:var(--accent);color:white;font-weight:700;min-height:48px;border-radius:12px;padding:13px 21px;display:inline-flex;align-items:center;justify-content:center;gap:12px}
+.btn{background:var(--accent);color:var(--on-action);font-weight:700;min-height:48px;border-radius:12px;padding:13px 21px;display:inline-flex;align-items:center;justify-content:center;gap:12px}
 .btn.dark{background:var(--ink);color:var(--accent);min-width:204px;position:relative;z-index:1}
 .btn.dark .icon{margin-left:auto}
 .btn.secondary{background:var(--soft);color:var(--text)}
@@ -519,3 +519,155 @@ input:focus-visible,textarea:focus-visible {outline-offset:1px}
 .day-tabs {flex-wrap:wrap}
 .day-tab {flex:0 1 auto;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:560px){.page-head:has([data-tool="new-training"]){align-items:flex-start;flex-direction:column}}
+
+:root {--success:#316639;--success-bg:#e5f1e4;--danger:#a3311d}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#101012;--panel:#1b1b1e;--soft:#29292e;--line:#343439;
+  --ink:#fafafa;--text:#fafafa;--muted:#b7b7c0;--dim:#a4a4b0;
+  --accent:#ff8054;--wash:#42291f;--on-action:#19120e;
+  --success:#b6f36a;--success-bg:#25321f;--danger:#ff9685;
+}
+body {font-variant-numeric:tabular-nums}
+.hero {background:radial-gradient(ellipse at 92% 70%,#643326 0,transparent 58%),#202024;border:1px solid #44332b}
+.hero h2 {font-weight:850}
+.hero .btn.dark {border-radius:14px}
+[data-theme=dark] .muscle-icon {background:var(--wash);color:var(--accent)}
+[data-theme=dark] .program-card:nth-child(2) .muscle-icon {background:#213344;color:#8dcaff}
+[data-theme=dark] .program-card:nth-child(3) .muscle-icon {background:var(--success-bg);color:var(--success)}
+.mobile-nav {background:var(--panel)}
+.week-meter .filled,.week-day.done b,.set-row.done .set-check,.summary-mark {background:var(--success);color:var(--bg)}
+.set-row.done input,.personal-best {color:var(--success);background:var(--success-bg);border-color:transparent}
+.toast {color:var(--bg)}
+.preferences label,.session-progress,.session-controls,.move-selector {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.preferences label {margin-top:16px}
+.preferences label>* {width:58%}
+.periods {display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+.periods .btn {padding:8px 10px}
+.periods [aria-pressed=true] {background:var(--wash);color:var(--accent)}
+.personal-best {padding:12px;border-radius:12px;margin:12px auto;font-weight:600}
+.summary-stats>div {min-width:0}
+.summary-stats {gap:5px}
+.quick-plan {display:none}
+.session-banner {border-color:var(--line)}
+.session-clock {font-weight:700;font-size:16px;color:var(--text)}
+.session-progress {font-size:13px;color:var(--muted)}
+.session-progress b {flex-shrink:0;color:var(--text)}
+.training-main {min-width:0;padding-bottom:110px}
+.training-main progress {width:100%;height:5px;display:block;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--soft);margin:10px 0 12px}
+progress::-webkit-progress-bar {background:var(--soft)}
+progress::-webkit-progress-value {background:var(--orange)}
+progress::-moz-progress-bar {background:var(--orange)}
+.move-selector {position:relative;min-height:44px;margin:0 0 7px}
+.move-selector h1 {margin:0;letter-spacing:-.04em}
+.move-selector select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.move-selector:focus-within {outline:2px solid var(--accent)}
+.move-selector .icon {transform:rotate(90deg);color:var(--accent)}
+.session-controls {margin:14px 0;gap:8px}
+.session-controls .btn {min-height:44px;font-size:14px}
+.session-controls [data-tool=add-session] {flex:1;background:var(--wash);color:var(--accent)}
+[data-tool=remove-session],[data-tool=remove-now] {color:var(--danger)}
+.session-tools {display:grid;gap:10px}
+.session-tools .btn {font-size:14px;min-height:46px}
+[data-tool=custom-session] {display:block;margin:12px 0 18px;color:var(--accent)}
+.set-row.current input {border-color:var(--accent)}
+.set-row.current .set-check {background:var(--orange);color:#19120e}
+.set-row.current>span {color:var(--accent);font-weight:800}
+.log-panel .hint-text {margin-top:12px}
+.rest-timer {background:#26262a;border-color:#494950;color:white;gap:10px;padding:12px 14px}
+.rest-timer button {background:#414147;color:#fff;min-width:42px;min-height:44px;font-size:14px}
+.rest-time {color:#ff885d;font-size:25px;min-width:70px}
+.rest-timer button:last-child {display:grid;place-items:center}
+@media(max-width:850px) {
+  .training .mobile-nav,.training .topbar {display:none}
+  .training .workspace {padding-inline:16px}
+  .training main {padding-top:calc(10px + env(safe-area-inset-top))}
+  .training-head {margin-bottom:12px}
+  .training .rest-timer {bottom:calc(10px + env(safe-area-inset-bottom))}
+  .program-detail .detail-aside>:not(.quick-plan,.btn) {display:none}
+  .program-detail .detail-aside {padding:0;border:none;background:none;display:flex;flex-direction:column;gap:10px}
+  .quick-plan {display:block;color:var(--muted);font-size:13px}
+  .detail-aside .btn {margin:0}
+  .detail-aside .btn:disabled {display:none}
+  .training-main .panel {padding:16px}
+  .set-row {padding:6px 0}
+  .work-meta {font-size:12px}
+}
+@media(max-width:370px){
+  .rest-label {display:none}
+  .rest-timer {justify-content:space-between;gap:4px}
+  .training-main .panel {padding:12px}
+  .set-head,.set-row {grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 44px;gap:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .btn,.set-check {transition:background .16s,transform .16s}
+  .set-row.done .set-check,.summary-mark {animation:pop .23s ease-out}
+  @keyframes pop {from{transform:scale(.88)}65%{transform:scale(1.07)}}
+}
+.streak,.weight-tools {display:flex;align-items:center;gap:6px;font-size:12px}
+.streak {margin-top:14px;color:var(--success)}
+.weight-tools {margin:8px 0;color:var(--muted)}
+.weight-tools span {margin:auto;white-space:nowrap}
+.weight-tools .btn {padding:8px;min-width:44px}
+.btn[data-tool=remove-now],.btn[data-tool=remove-session] {color:var(--danger)}
+.btn[data-tool=custom-session] {color:var(--accent)}
+.log-panel .section-top {margin-bottom:8px}
+.log-panel .hint-text {font-size:12px;margin-top:8px}
+.work-meta b {color:var(--success)}
+.chart circle {cursor:pointer;stroke:transparent;stroke-width:16}
+.chart circle:is(:hover,:focus) {stroke:var(--wash);stroke-width:5}
+#point-label {display:block;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:380px){.weight-tools .btn {padding:6px}.weight-tools span {display:none}.weight-tools [data-tool=extra] {margin-right:auto}}
+
+/* Карта мышц */
+.muscle-map {
+  --primary-zone:#ff7040;--helper-zone:#b6ed77;--idle-zone:#50515a;
+  --zone-1:#965239;--zone-2:#dc673e;--zone-3:#ff9862;
+  --body:#37383f;--outline:#1c1c21;
+  margin-top:14px;
+}
+[data-theme=light] .muscle-map {
+  --primary-zone:#e65221;--helper-zone:#78a835;--idle-zone:#c9cdd2;
+  --zone-1:#ffb48c;--zone-2:#f2753d;--zone-3:#bf4019;
+  --body:#e0e2e4;--outline:#fafafa;
+}
+.muscle-trigger.mini-link {min-height:28px;padding:0}
+.training .work-meta {gap:8px}
+.muscle-figures {display:flex;justify-content:center;align-items:center;gap:4%;border-radius:18px;padding:12px 8px;background:var(--bg)}
+.muscle-figures figure {margin:0;width:47%;max-width:145px;text-align:center}
+.muscle-figures svg {width:100%;height:auto;stroke:var(--outline);stroke-width:1.35;stroke-linejoin:round}
+.body-outline {fill:var(--body);stroke:none}
+.muscle-figures figcaption {color:var(--muted);font-size:12px;margin-top:6px}
+.muscle-key {margin:14px 0}
+.muscle-key div,.heat-key {display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.muscle-key b {display:block;margin:2px 0 10px 17px}
+.muscle-map i {display:inline-block;width:10px;height:10px;border-radius:4px;background:var(--primary-zone);flex:none}
+.muscle-map i.helper {background:var(--helper-zone)}
+.muscle-map .hint-text {margin:10px 0;font-size:12px}
+.map-preview {margin:12px 0;border-block:1px solid var(--line)}
+.map-preview>summary {padding:12px 0;cursor:pointer;color:var(--accent);font-weight:600}
+.heat-key {margin-top:12px;justify-content:center}
+.heat-key i {width:22px}
+.heat-key i:nth-child(1){background:var(--zone-1)}
+.heat-key i:nth-child(2){background:var(--zone-2)}
+.heat-key i:nth-child(3){background:var(--zone-3)}
+.muscle-breakdown details {border-top:1px solid var(--line)}
+.muscle-breakdown summary,.muscle-breakdown details div {display:flex;align-items:center;gap:8px;padding:11px 1px;font-size:13px}
+.muscle-breakdown summary {cursor:pointer;font-weight:600}
+.muscle-breakdown summary::-webkit-details-marker {display:none}
+.muscle-breakdown summary::after {content:'+';color:var(--muted)}
+.muscle-breakdown details[open] summary::after {content:'−'}
+.muscle-breakdown details div {padding:4px 18px 10px;color:var(--muted)}
+.muscle-breakdown b {margin-left:auto}
+.load-map path[data-muscle]:not([style*="idle-zone"]) {cursor:pointer}
+.load-map path[data-muscle]:not([style*="idle-zone"]):hover {filter:brightness(1.15)}
+@media(min-width:700px){
+  .map-panel .load-map {display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .map-panel .heat-key {margin-top:0}
+}
+.library-entry:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);gap:0 10px}
+.library-entry .exercise-row {border:0;padding:14px 0}
+.library-entry .mini-link {min-height:44px}
+.library-entry .muscle-map {grid-column:1/-1;margin-top:0}
+.library-entry .exercise-info {overflow-wrap:anywhere}
+.map-panel details {scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom))}
