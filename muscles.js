@@ -64,12 +64,13 @@ const MuscleMap=(()=>{
     [hams,'M6 169 Q19 175 29 165 L26 200 22 217 16 202 12 217Z'],
     [calves,'M15 225 Q3 238 13 260 L18 253 18 235Z M21 224 Q33 243 22 262 L19 251Z']
   ];
-  function figure(isBack,shade){
+  function figure(isBack,shade,mini=false){
     const label=isBack?'Сзади':'Спереди';
     const paths=[...common,...(isBack?rear:front)].map(([name,d])=>
       `<path data-muscle="${name}" d="${d}" style="fill:${shade(name)}"><title>${name}</title></path>`).join('');
     const half=`<path class="body-outline" d="${base}"/>${paths}`;
-    return `<figure><svg viewBox="-80 0 160 311" role="img" aria-label="${label}">${half}<g transform="scale(-1 1)">${half}</g></svg><figcaption>${label}</figcaption></figure>`;
+    const svg=`<svg viewBox="-80 0 160 311" role="img" aria-label="${label}">${half}<g transform="scale(-1 1)">${half}</g></svg>`;
+    return mini?svg:`<figure>${svg}<figcaption>${label}</figcaption></figure>`;
   }
   function figures(shade){
     return `<div class="muscle-figures">${figure(false,shade)}${figure(true,shade)}</div>`;
@@ -84,10 +85,28 @@ const MuscleMap=(()=>{
       <p class="hint-text">${names.includes(e.group)?'Схема ориентировочная. Работа мышц зависит от техники.':'Для этой группы пока нет области на схеме.'}</p>
     </div>`;
   }
-  function plan(exercises){
+  function regions(exercises){
     const main=new Set(exercises.map(e=>e.group));
     const extra=[...new Set(exercises.flatMap(secondary))].filter(name=>!main.has(name));
     const shade=name=>main.has(name)?'var(--primary-zone)':extra.includes(name)?'var(--helper-zone)':'var(--idle-zone)';
+    return {main,extra,shade};
+  }
+  function compact(exercises,thumbnail=false){
+    if(!exercises.length)return '';
+    const {main,extra,shade}=regions(exercises);
+    const primary=[...main].map(esc).join(' · ');
+    const diagrams=`<span class="mini-figures" aria-hidden="true">${figure(false,shade,true)}${figure(true,shade,true)}</span>`;
+    if(thumbnail)return `<span class="muscle-map muscle-thumb" aria-hidden="true">${diagrams}</span>`;
+    return `<span class="muscle-map muscle-strip">
+      ${diagrams}
+      <span class="zone-list">
+        <span><i></i>Основные</span><strong>${primary}</strong>
+        ${extra.length?`<span><i class="helper"></i>Также работают</span><strong>${extra.join(' · ')}</strong>`:''}
+      </span>
+    </span>`;
+  }
+  function plan(exercises){
+    const {main,extra,shade}=regions(exercises);
     return `<div class="muscle-map plan-map">
       ${figures(shade)}
       <div class="muscle-key">
@@ -132,5 +151,5 @@ const MuscleMap=(()=>{
       target.scrollIntoView({block:'nearest'});
     }
   });
-  return {exercise,load,plan};
+  return {exercise,load,plan,compact};
 })();

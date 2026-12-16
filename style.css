@@ -559,8 +559,8 @@ progress::-webkit-progress-bar {background:var(--soft)}
 progress::-webkit-progress-value {background:var(--orange)}
 progress::-moz-progress-bar {background:var(--orange)}
 .move-selector {position:relative;min-height:44px;margin:0 0 7px}
-.move-selector h1 {margin:0;letter-spacing:-.04em}
-.move-selector select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.training-main h1.move-heading {margin:0;letter-spacing:-.04em}
+.move-selector {width:100%;padding:0;background:none;text-align:left;font:inherit;letter-spacing:inherit}
 .move-selector:focus-within {outline:2px solid var(--accent)}
 .move-selector .icon {transform:rotate(90deg);color:var(--accent)}
 .session-controls {margin:14px 0;gap:8px}
@@ -631,7 +631,7 @@ progress::-moz-progress-bar {background:var(--orange)}
   --zone-1:#ffb48c;--zone-2:#f2753d;--zone-3:#bf4019;
   --body:#e0e2e4;--outline:#fafafa;
 }
-.muscle-trigger.mini-link {min-height:28px;padding:0}
+
 .training .work-meta {gap:8px}
 .muscle-figures {display:flex;justify-content:center;align-items:center;gap:4%;border-radius:18px;padding:12px 8px;background:var(--bg)}
 .muscle-figures figure {margin:0;width:47%;max-width:145px;text-align:center}
@@ -810,4 +810,45 @@ dialog.day-preview {padding:0;overflow:hidden}
   .brand-sub {margin-bottom:10px}
   .sidebar .nav-link {margin-bottom:0;padding-block:10px}
   .sidebar .side-bottom {padding:0}
+}
+
+/* Схемы в списках и на экране занятия */
+.mini-figures {display:flex;align-items:center;gap:4%;width:100%;flex:none}
+.mini-figures svg {width:48%;height:auto;stroke:var(--outline);stroke-width:1.6;stroke-linejoin:round}
+.muscle-thumb {display:block;width:74px;flex:none;margin:0}
+.muscle-strip {display:flex;align-items:center;gap:16px;margin:0;min-width:0}
+.muscle-strip .mini-figures {width:112px}
+.zone-list {display:grid;min-width:0;gap:2px;line-height:1.3}
+.zone-list span {display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+.zone-list i {width:8px;height:8px}
+.zone-list strong {font-size:14px;color:var(--text);font-weight:650}
+.zone-list strong+span {margin-top:5px}
+.current-map {display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left}
+.current-map>.icon,.move-list .icon {color:var(--muted);width:16px}
+.move-list button {display:flex;align-items:center;text-align:left;gap:12px;padding:10px;width:100%;background:none;border-radius:12px}
+.move-list button[aria-current] {background:var(--wash);color:var(--accent)}
+.move-list small {display:block;margin-top:5px;color:var(--muted);font-size:12px}
+.move-list .icon {margin-left:auto}
+.quick-plan .muscle-strip {margin-bottom:10px}
+@media(min-width:851px) {
+  .detail-aside .quick-plan:has(.muscle-strip) {display:block;font-size:0}
+  .detail-aside .muscle-strip {flex-direction:column;align-items:start;gap:8px;margin-bottom:16px}
+  .detail-aside .mini-figures {align-self:center}
+}
+@media(max-width:620px){
+  .program-card {grid-template-columns:74px minmax(0,1fr) 16px}
+  .card-top .muscle-thumb {grid-column:1;grid-row:1/4}
+  .muscle-strip .mini-figures {width:96px}
+  .muscle-strip {gap:12px}
+  .exercise-links {width:auto;margin-left:auto}
+  .training .work-meta {margin:0;column-gap:8px}
+  .training .session-controls {margin-top:0}
+  .move-list button {padding:8px;gap:8px}
+}
+@media(max-width:370px),(max-height:680px){
+  .muscle-thumb {width:60px}
+  .muscle-strip .mini-figures {width:78px}
+  .zone-list strong {font-size:12px}
+  .zone-list strong+span {margin-top:2px}
+  .current-map {padding:6px 9px}
 }
