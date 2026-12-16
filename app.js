@@ -417,17 +417,28 @@ function showDialog(html){
 function closeDialog(){$('#dialog').close();editing=null;}
 function unlockSound(){if(!state.sound)return;try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});}catch(e){}}
 function beep(){if(!state.sound)return;try{unlockSound();if(!audioContext)return;const o=audioContext.createOscillator(),g=audioContext.createGain();o.connect(g);g.connect(audioContext.destination);o.frequency.value=650;g.gain.setValueAtTime(.1,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.6);o.start();o.stop(audioContext.currentTime+.6);}catch(e){}}
-// Keep the scrollable area above the keyboard in standalone iOS and Safari.
+// Standalone iOS can report a visual viewport shorter than the app by the
+// status bar height. Only constrain the layout while editing with a keyboard.
 function fitViewport(){
   const view=window.visualViewport;
-  if(!view||Math.abs(view.scale-1)>0.01)return;
   const root=document.documentElement;
-  const typing=innerHeight-view.height>120&&document.activeElement?.matches('input,textarea,select');
+  const field=document.activeElement;
+  const typing=!!view&&Math.abs(view.scale-1)<=0.01&&
+    innerHeight-view.height>120&&field?.matches('input,textarea,select');
+  document.body.classList.toggle('typing',!!typing);
+  if(!typing){
+    root.style.removeProperty('--view-height');
+    root.style.removeProperty('--view-top');
+    return;
+  }
   root.style.setProperty('--view-height',view.height+'px');
   root.style.setProperty('--view-top',view.offsetTop+'px');
-  document.body.classList.toggle('typing',!!typing);
-  if(typing)requestAnimationFrame(()=>document.activeElement?.scrollIntoView({block:'nearest'}));
+  requestAnimationFrame(()=>{
+    if(document.activeElement===field)field.scrollIntoView({block:'nearest'});
+  });
 }
+window.addEventListener('pageshow',fitViewport);
+window.addEventListener('resize',fitViewport);
 window.visualViewport?.addEventListener('resize',fitViewport);
 window.visualViewport?.addEventListener('scroll',fitViewport);
 document.addEventListener('focusin',fitViewport);

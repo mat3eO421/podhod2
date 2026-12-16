@@ -685,8 +685,8 @@ progress::-moz-progress-bar {background:var(--orange)}
 @supports(height:100dvh){:root {--view-height:100dvh}}
 html {overflow:hidden}
 body {
-  position:fixed;inset:var(--view-top) 0 auto;
-  height:var(--view-height);display:flex;flex-direction:column;overflow:hidden;
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;overflow:hidden;
   padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 .shell {
@@ -703,7 +703,7 @@ body {
 .rest-timer button {min-width:44px}
 .training .rest-timer {margin-bottom:max(0px,5px - var(--safe-bottom));padding-block:4px}
 .typing .mobile-nav,.typing .rest-timer {display:none}
-.typing {padding-bottom:0}
+body.typing {top:var(--view-top);bottom:auto;height:var(--view-height);padding-bottom:0}
 .toast {pointer-events:none;max-width:calc(100% - var(--safe-left) - var(--safe-right) - 24px)}
 .workspace,.panel,.settings-row>span,.settings-grid>*,.exercise-row,.session-list button,.program-card,.move-selector h1,.page-head>*,.section-top>*,.edit-fields>*,.stat,.history-main,.set-row input {min-width:0}
 button,input,textarea,select {max-width:100%;touch-action:manipulation}
