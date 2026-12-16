@@ -59,9 +59,15 @@ const minutes=s=>Math.max(1,Math.round((s.end-s.start)/60000));
 const completedSets=s=>s.exercises.reduce((n,e)=>n+e.log.filter(x=>x.done).length,0);
 const totalSets=s=>s.exercises.reduce((n,e)=>n+e.log.length,0);
 const volume=s=>s.exercises.reduce((n,e)=>n+e.log.filter(x=>x.done).reduce((sum,x)=>sum+(Number(x.weight)||0)*x.reps,0),0);
-function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').classList.remove('show'),4500);}
+function toast(message){
+  const status=$('#toast');
+  status.textContent=message;
+  status.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout=setTimeout(()=>status.classList.remove('show'),3500);
+}
 function page(){const v=location.hash.slice(1)||'today';return ['today','program','progress','history','settings','workout'].includes(v)?v:'today';}
-function go(v){if(page()===v)render();else location.hash=v;window.scrollTo(0,0);}
+function go(v){if(page()===v)render();else location.hash=v;$('.shell').scrollTop=0;}
 const navs=[['today','home','Обзор'],['program','dumbbell','Программа'],['progress','chart','Прогресс'],['history','history','История']];
 function header(title,subtitle,extra=''){return `<div class="page-head"><div><h1>${title}</h1><p>${subtitle}</p></div>${extra}</div>`;}
 function nav(){const v=page();const current=v==='workout'?'today':v;const markup=navs.map(([id,ic,label])=>`<a href="#${id}" class="nav-link ${current===id?'active':''}" ${current===id?'aria-current="page"':''}>${icon(ic)}<span>${label}</span></a>`).join('');$('#desktop-nav').innerHTML=markup;$('#mobile-nav').innerHTML=markup;$('#breadcrumb').textContent=navs.find(n=>n[0]===v)?.[2]||(v==='settings'?'Настройки':'Тренировка');document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));}
@@ -75,7 +81,7 @@ systemTheme.addEventListener('change',applyTheme);
 function render(){
   applyTheme();
   document.body.classList.toggle('training',page()==='workout'&&!!state.active);
-  nav();let html='';switch(page()){case'program':html=program();break;case'progress':html=progress();break;case'history':html=history();break;case'settings':html=settings();break;case'workout':html=workout();break;default:html=today();}$('#app').innerHTML=(storageError?'<div class="storage-warning" role="alert">Хранилище недоступно или сохранённые данные повреждены. Скачай копию данных в настройках перед закрытием приложения.</div>':'')+html;renderTimer();tick();syncScreen();}
+  nav();let html='';switch(page()){case'program':html=program();break;case'progress':html=progress();break;case'history':html=historyPage();break;case'settings':html=settings();break;case'workout':html=workout();break;default:html=today();}$('#app').innerHTML=(storageError?'<div class="storage-warning" role="alert">Хранилище недоступно или сохранённые данные повреждены. Скачай копию данных в настройках перед закрытием приложения.</div>':'')+html;renderTimer();tick();syncScreen();}
 function stats(items){return `<div class="stats">${items.map(([label,value,unit,caption,ic])=>`<div class="stat"><div class="stat-head"><span>${label}</span>${icon(ic)}</div><div class="stat-value">${value}<small>${unit}</small></div><div class="stat-caption">${caption}</div></div>`).join('')}</div>`;}
 function countExercises(n) {
   const end = n % 10;
@@ -238,7 +244,7 @@ function editSession(change){
   closeDialog();
   if(!save())state.active=previous;
   render();
-  window.scrollTo(0,0);
+  $('.shell').scrollTop=0;
 }
 
 function addToSession(e){
@@ -283,7 +289,29 @@ function sessionMenu(){
     <button class="btn danger" data-action="discard">Отменить тренировку</button>
   </div>`);
 }
-function start(di){if(state.active){if(state.active.day!==di)toast('Сначала заверши текущую тренировку.');go('workout');return;}const d=state.program[di];if(!d||!d.exercises.length){toast('Добавь хотя бы одно упражнение в этот день.');selectedDay=di;go('program');return;}state.active={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),day:di,title:d.title,start:Date.now(),index:0,restEnd:null,exercises:d.exercises.map(sessionExercise)};save();unlockSound();go('workout');}
+function pluralSets(n){
+  if(n%100>=11&&n%100<=14)return 'подходов';
+  if(n%10===1)return 'подход';
+  return n%10>=2&&n%10<=4?'подхода':'подходов';
+}
+function previewDay(di){
+  const day=state.program[di];
+  if(state.active||!day?.exercises.length)return start(di);
+  const sets=day.exercises.reduce((total,e)=>total+e.sets,0);
+  showDialog(`<div class="plan-scroll">
+    ${dialogTop(day.title)}
+    <p class="plan-meta">${countExercises(day.exercises.length)} · ${sets} ${pluralSets(sets)} · ${esc(day.minutes)} мин</p>
+    ${MuscleMap.plan(day.exercises)}
+    <details class="map-preview"><summary>Упражнения на сегодня</summary>
+      ${day.exercises.map(e=>`<div class="record"><span>${esc(e.name)}</span><b>${e.sets} × ${e.min}–${e.max}</b></div>`).join('')}
+    </details>
+  </div>
+  <div class="plan-actions">
+    <button class="btn secondary" data-action="edit-plan" data-day="${di}">Изменить</button>
+    <button class="btn" data-action="begin" data-day="${di}">${icon('play')} Начать</button>
+  </div>`);
+}
+function start(di){if(state.active){if(state.active.day!==di)toast('Сначала заверши текущую тренировку.');go('workout');return;}const d=state.program[di];if(!d||!d.exercises.length){toast('Добавь хотя бы одно упражнение в этот день.');selectedDay=di;go('program');return;}state.active={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),day:di,title:d.title,start:Date.now(),index:0,restEnd:null,exercises:d.exercises.map(sessionExercise)};if(!save()){state.active=null;render();return;}unlockSound();go('workout');}
 function weightTools(exercise){
   const index=exercise.log.findIndex(s=>!s.done);
   const extra=button('extra','+ Подход',exercise.log.length>=10?'disabled':'');
@@ -299,8 +327,8 @@ function workout(){const a=state.active;if(!a)return header('Время трен
 ${button('session-menu','•••','aria-label="Инструменты упражнения"')}</div>
 <div class="move-selector"><h1>${esc(e.name)}</h1>${icon('chevron')}
 <select id="exercise-jump" aria-label="Выбрать упражнение">${a.exercises.map((x,i)=>`<option value="${i}" ${i===a.index?'selected':''}>${i+1}. ${esc(x.name)}</option>`).join('')}</select></div>
-<div class="work-meta">${e.partner?'<b>Суперсет</b>':''}<span>${e.log.length} × ${e.min}–${e.max} повторов</span><span>Отдых ${timeLabel(e.rest)}</span><button class="mini-link" style="padding:0;min-height:0" data-action="technique">${icon('info')} Техника</button>
-<button class="mini-link muscle-trigger" data-tool="muscles">Мышцы</button></div><div class="session-controls">
+<div class="work-meta">${e.partner?'<b>Суперсет</b>':''}<span>${e.log.length} × ${e.min}–${e.max} повторов</span><span>Отдых ${timeLabel(e.rest)}</span><div class="exercise-links"><button class="mini-link" data-action="technique">${icon('info')} Техника</button>
+<button class="mini-link muscle-trigger" data-tool="muscles">Мышцы</button></div></div><div class="session-controls">
 ${button('add-session','+ Упражнение',a.exercises.length>=30?'disabled':'')}
 ${button('remove-session','Убрать',a.exercises.length===1?'disabled':'')}
 </div>
@@ -317,7 +345,7 @@ function checkSet(i){const a=state.active,e=a.exercises[a.index],s=e.log[i];if(s
   const mate=a.exercises.findIndex(x=>x.id===e.partner&&x.partner===e.id);
   const first=mate>a.index;
   a.restEnd=Date.now()+e.rest*1000;
-  if(mate>=0&&a.exercises[mate].log.some(x=>!x.done)){a.index=mate;if(first)a.restEnd=null;}
+  if(mate>=0&&a.exercises[mate].log.some(x=>!x.done)){a.index=mate;$('.shell').scrollTop=0;if(first)a.restEnd=null;}
   save();unlockSound();navigator.vibrate?.(30);render();}
 function requestFinish(){const a=state.active;if(!a)return;const count=completedSets(a);if(!count){toast('Сначала отметь хотя бы один рабочий подход.');return;}showDialog(`${dialogTop('Завершить тренировку?')}<p class="dialog-copy">В историю попадут ${count} из ${totalSets(a)} подходов.${count<totalSets(a)?' Неотмеченные подходы останутся невыполненными.':''}</p><div class="dialog-actions"><button class="btn secondary" data-action="close">Продолжить</button><button class="btn" data-action="save-session">Сохранить</button></div>`);}
 function finish(){const a=state.active;if(!a)return;const previousNext=state.next;const session=clone(a);session.end=Date.now();delete session.restEnd;delete session.index;state.history.push(session);state.next=(a.day+1)%state.program.length;selectedDay=state.next;state.active=null;if(!save()){state.history.pop();state.active=a;state.next=previousNext;selectedDay=previousNext;closeDialog();render();return;}closeDialog();go('today');showSummary(session);}
@@ -346,7 +374,7 @@ function showSummary(session){
 }
 
 let historyLimit=30;
-function history(){const h=state.history.slice(-historyLimit).reverse();return header('История тренировок','Выполненные подходы, рабочие веса и время в зале.',h.length?`<button class="btn ghost small" data-action="export">${icon('download')} Копия</button>`:'')+(!h.length?empty('history','Здесь начинается твоя история','После первой тренировки здесь появятся подходы, рабочие веса и время в зале.','Начать тренировку','start'):h.map((s,i)=>{const month=dateLabel(s.end,{month:'long',year:'numeric'});const prev=i?dateLabel(h[i-1].end,{month:'long',year:'numeric'}):null;return `${month!==prev?`<div class="history-month">${month}</div>`:''}<button class="history-row" data-action="session-detail" data-index="${state.history.length-1-i}"><span class="history-date"><b>${new Date(s.end).getDate()}</b>${dateLabel(s.end,{weekday:'short'})}</span><span class="history-main"><b>${esc(s.title)}</b><p>${minutes(s)} мин · ${completedSets(s)} подходов · ${fmt(volume(s))} кг объёма</p></span><span class="muscle-icon">${icon(state.program[s.day].icon)}</span>${icon('chevron')}</button>`;}).join('')+(state.history.length>historyLimit?'<button class="btn secondary full" data-action="more-history">Ещё тренировки</button>':''));}
+function historyPage(){const h=state.history.slice(-historyLimit).reverse();return header('История тренировок','Выполненные подходы, рабочие веса и время в зале.',h.length?`<button class="btn ghost small" data-action="export">${icon('download')} Копия</button>`:'')+(!h.length?empty('history','Здесь начинается твоя история','После первой тренировки здесь появятся подходы, рабочие веса и время в зале.','Начать тренировку','start'):h.map((s,i)=>{const month=dateLabel(s.end,{month:'long',year:'numeric'});const prev=i?dateLabel(h[i-1].end,{month:'long',year:'numeric'}):null;return `${month!==prev?`<div class="history-month">${month}</div>`:''}<button class="history-row" data-action="session-detail" data-index="${state.history.length-1-i}"><span class="history-date"><b>${new Date(s.end).getDate()}</b>${dateLabel(s.end,{weekday:'short'})}</span><span class="history-main"><b>${esc(s.title)}</b><p>${minutes(s)} мин · ${completedSets(s)} подходов · ${fmt(volume(s))} кг объёма</p></span><span class="muscle-icon">${icon(state.program[s.day].icon)}</span>${icon('chevron')}</button>`;}).join('')+(state.history.length>historyLimit?'<button class="btn secondary full" data-action="more-history">Ещё тренировки</button>':''));}
 function sessionDetail(i){const s=state.history[i];if(!s)return;showDialog(`${dialogTop(s.title)}<p class="body-note">${dateLabel(s.end)} · ${minutes(s)} мин · ${completedSets(s)} подходов</p><details class="map-preview"><summary>Карта мышц</summary>${MuscleMap.load(s.exercises)}</details>${s.exercises.filter(e=>e.log.some(s=>s.done)).map(e=>`<div class="record" style="display:block"><strong>${esc(e.name)}</strong><p class="hint-text" style="margin-top:6px">${e.log.filter(s=>s.done).map(s=>`${fmt(Number(s.weight)||0)} кг × ${s.reps}`).join(' · ')}</p></div>`).join('')}<p class="hint-text">Для гантелей объём считается по введённому весу одной гантели. Используй один способ записи для сравнения тренировок.</p><div class="dialog-actions"><button class="btn secondary full" data-action="close">Закрыть</button></div>`);}
 function empty(ic,title,body,label,action){return `<div class="panel"><div class="empty-state"><div class="empty-icon">${icon(ic)}</div><h2>${title}</h2><p>${body}</p><button class="btn" data-action="${action}" data-day="${state.next}">${label} ${icon('arrow')}</button></div></div>`;}
 let chartDays=0;
@@ -376,10 +404,34 @@ function settings(){return header('Настройки','Звук, установ
 <label>Цель на неделю<select id="weekly-goal">${Array.from({length:7},(_,i)=>`<option value="${i+1}" ${weeklyGoal()===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label>
 <label>Тема<select id="theme">${[['dark','Тёмная'],['light','Светлая'],['auto','Системная']].map(([key,title])=>`<option value="${key}" ${state.theme===key?'selected':''}>${title}</option>`).join('')}</select></label></section><section class="panel"><h2>Как приложение на iPhone</h2><p>Открой эту ссылку в Safari. Нажми «Поделиться» → «На экран Домой» и подтверди добавление. Запускай «Подход» с новой иконки.</p><button class="btn secondary full" data-action="install">${icon('plus')} Инструкция по установке</button></section><section class="panel"><h2>Тренировка</h2>${navigator.wakeLock?'<div class="settings-row"><span>Не гасить экран тренировки</span>'+button("awake",state.awake?"Включено":"Выключено")+'</div>':''}<div class="settings-row"><span>Звук конца отдыха</span><button class="switch ${state.sound?'on':''}" data-action="sound" role="switch" aria-checked="${state.sound}" aria-label="Звук конца отдыха"><i></i></button></div><p style="margin-top:15px">Таймер сохраняет время при сворачивании. Звук работает, пока приложение открыто; на заблокированном iPhone сигнал не гарантируется.</p></section><section class="panel"><h2>История под твоим контролем</h2><p>Программа и записи хранятся в этом браузере на этом устройстве. Регулярно скачивай копию: она поможет перенести историю или восстановить её после очистки браузера.</p><button class="btn secondary full" data-action="export">${icon('download')} Скачать резервную копию</button><button class="btn ghost full" data-action="import">${icon('upload')} Восстановить из копии</button></section><section class="panel"><h2>Правила прогресса</h2><p>Оставляй 1–2 повтора в запасе. Первые две недели — 2–3. Когда достигнешь верхней границы во всех подходах с чистой техникой, добавь минимальный доступный вес.</p><p style="margin-top:12px">Если результаты падают две тренировки подряд и усталость сохраняется, на неделю сократи рабочие подходы примерно вдвое.</p><p style="margin-top:12px">Для гантелей записывай вес одной гантели. Для упражнений со своим весом — 0 кг или дополнительное отягощение.</p></section></div>`;}
 function dialogTop(title){return `<div class="dialog-top"><h2>${esc(title)}</h2><button class="close" data-action="close" aria-label="Закрыть">${icon('close')}</button></div>`;}
-function showDialog(html){$('#dialog').scrollTop=0;$('#dialog-content').innerHTML=html;$('#dialog').setAttribute('aria-label',$('#dialog-content h2')?.textContent||'Подход');if(!$('#dialog').open)$('#dialog').showModal();}
+function showDialog(html){
+  const dialog=$('#dialog');
+  $('#dialog-content').innerHTML=html;
+  dialog.classList.toggle('day-preview',!!dialog.querySelector('.plan-scroll'));
+  dialog.setAttribute('aria-label',dialog.querySelector('h2')?.textContent||'Подход');
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
+}
 function closeDialog(){$('#dialog').close();editing=null;}
 function unlockSound(){if(!state.sound)return;try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});}catch(e){}}
 function beep(){if(!state.sound)return;try{unlockSound();if(!audioContext)return;const o=audioContext.createOscillator(),g=audioContext.createGain();o.connect(g);g.connect(audioContext.destination);o.frequency.value=650;g.gain.setValueAtTime(.1,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.6);o.start();o.stop(audioContext.currentTime+.6);}catch(e){}}
+// Keep the scrollable area above the keyboard in standalone iOS and Safari.
+function fitViewport(){
+  const view=window.visualViewport;
+  if(!view||Math.abs(view.scale-1)>0.01)return;
+  const root=document.documentElement;
+  const typing=innerHeight-view.height>120&&document.activeElement?.matches('input,textarea,select');
+  root.style.setProperty('--view-height',view.height+'px');
+  root.style.setProperty('--view-top',view.offsetTop+'px');
+  document.body.classList.toggle('typing',!!typing);
+  if(typing)requestAnimationFrame(()=>document.activeElement?.scrollIntoView({block:'nearest'}));
+}
+window.visualViewport?.addEventListener('resize',fitViewport);
+window.visualViewport?.addEventListener('scroll',fitViewport);
+document.addEventListener('focusin',fitViewport);
+document.addEventListener('focusout',()=>requestAnimationFrame(fitViewport));
+fitViewport();
+
 function renderTimer(){const a=state.active;const el=$('#timer');if(!a?.restEnd){el.hidden=true;return;}el.hidden=false;el.innerHTML=`<span class="rest-time" id="remaining">${timeLabel(Math.max(0,Math.ceil((a.restEnd-Date.now())/1000)))}</span><span class="rest-label">Отдых</span><button data-action="rest-less" aria-label="Убрать 15 секунд">−15</button><button data-action="rest-add" aria-label="Добавить 15 секунд">+15</button><button data-action="rest-skip" aria-label="Пропустить отдых">${icon('close')}</button>`;}
 function tick(){const a=state.active;if(!a)return;if($('#elapsed'))$('#elapsed').textContent=timeLabel(Math.max(0,Math.floor((Date.now()-a.start)/1000)));if(a.restEnd){const left=Math.max(0,Math.ceil((a.restEnd-Date.now())/1000));if($('#remaining'))$('#remaining').textContent=timeLabel(left);if(!left){a.restEnd=null;save();renderTimer();beep();toast('Отдых завершён. Можно начинать следующий подход.');}}}
 function exportData(){const blob=new Blob([unreadableCopy ?? JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`podhod-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Копия подготовлена для скачивания.');}
@@ -402,13 +454,16 @@ function restoreBackup(){
   go('today');
   toast('История и программа восстановлены.');
 }
-document.addEventListener('click',event=>{const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action;const di=Number(target.dataset.day),i=Number(target.dataset.index);switch(action){case'more-history':historyLimit+=30;render();break;case'day':selectedDay=di;go('program');break;case'program':go('program');break;case'settings':go('settings');break;case'start':start(Number.isInteger(di)?di:state.next);break;case'resume':go('workout');break;case'exercise':exerciseDialog(di,i);break;case'add-exercise':exerciseDialog(di);break;case'delete-exercise':requestDeleteExercise();break;case'confirm-delete-exercise':deleteExercise();break;case'cancel-delete-exercise':if(editing)exerciseDialog(editing.di,editing.ei);break;case'close':closeDialog();break;case'check-set':checkSet(i);break;case'select-exercise':state.active.index=i;save();render();window.scrollTo(0,0);break;case'next':state.active.index=Math.min(state.active.index+1,state.active.exercises.length-1);save();render();window.scrollTo(0,0);break;case'prev':state.active.index=Math.max(0,state.active.index-1);save();render();window.scrollTo(0,0);break;case'finish':requestFinish();break;case'save-session':finish();break;case'technique':{const e=state.active.exercises[state.active.index];showDialog(`${dialogTop(e.name)}<p class="dialog-copy">${esc(e.cue||'Заметка по технике пока не добавлена. Её можно записать в редакторе программы.')}</p><div class="dialog-actions"><button class="btn full" data-action="close">Понятно</button></div>`);break;}case'rest-less':case'rest-add':if(state.active?.restEnd){state.active.restEnd+=action==='rest-add'?15000:-15000;save();tick();}break;case'rest-skip':if(state.active){state.active.restEnd=null;save();renderTimer();}break;case'session-detail':sessionDetail(i);break;case'export':exportData();break;case'import':$('#import-file').click();break;case'confirm-import':restoreBackup();break;case'sound':state.sound=!state.sound;if(!save()){state.sound=!state.sound;render();break;}if(state.sound){unlockSound();beep();}render();break;case'install':showDialog(`${dialogTop('Подход на экране «Домой»')}<div class="dialog-copy"><ol><li>Открой ссылку приложения в <b>Safari</b> на iPhone.</li><li>Нажми кнопку <b>«Поделиться»</b> — квадрат со стрелкой вверх.</li><li>Выбери <b>«На экран Домой»</b>, затем <b>«Добавить»</b>.</li><li>Открой «Подход» с новой иконки. На устройствах и в браузерах хранилища могут различаться: для переноса истории используй резервную копию.</li></ol></div><div class="dialog-actions"><button class="btn full" data-action="close">Понятно</button></div>`);break;case'discard':showDialog(`${dialogTop('Отменить тренировку?')}<p class="dialog-copy">Текущие подходы не попадут в историю. Завершённые раньше тренировки сохранятся.</p><div class="dialog-actions"><button class="btn secondary" data-action="close">Продолжить</button><button class="btn danger" data-action="confirm-discard">Отменить</button></div>`);break;case'confirm-discard':{const previous=state.active;state.active=null;if(!save()){state.active=previous;closeDialog();render();break;}closeDialog();go('today');break;}}});
+document.addEventListener('click',event=>{const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action;const di=Number(target.dataset.day),i=Number(target.dataset.index);switch(action){case'more-history':historyLimit+=30;render();break;case'day':selectedDay=di;go('program');break;case'program':go('program');break;case'settings':go('settings');break;case'start':previewDay(Number.isInteger(di)?di:state.next);break;
+case'begin':closeDialog();start(di);break;
+case'edit-plan':closeDialog();selectedDay=di;go('program');break;
+case'resume':go('workout');break;case'exercise':exerciseDialog(di,i);break;case'add-exercise':exerciseDialog(di);break;case'delete-exercise':requestDeleteExercise();break;case'confirm-delete-exercise':deleteExercise();break;case'cancel-delete-exercise':if(editing)exerciseDialog(editing.di,editing.ei);break;case'close':closeDialog();break;case'check-set':checkSet(i);break;case'select-exercise':state.active.index=i;save();render();$('.shell').scrollTop=0;break;case'next':state.active.index=Math.min(state.active.index+1,state.active.exercises.length-1);save();render();$('.shell').scrollTop=0;break;case'prev':state.active.index=Math.max(0,state.active.index-1);save();render();$('.shell').scrollTop=0;break;case'finish':requestFinish();break;case'save-session':finish();break;case'technique':{const e=state.active.exercises[state.active.index];showDialog(`${dialogTop(e.name)}<p class="dialog-copy">${esc(e.cue||'Заметка по технике пока не добавлена. Её можно записать в редакторе программы.')}</p><div class="dialog-actions"><button class="btn full" data-action="close">Понятно</button></div>`);break;}case'rest-less':case'rest-add':if(state.active?.restEnd){state.active.restEnd+=action==='rest-add'?15000:-15000;save();tick();}break;case'rest-skip':if(state.active){state.active.restEnd=null;save();renderTimer();}break;case'session-detail':sessionDetail(i);break;case'export':exportData();break;case'import':$('#import-file').click();break;case'confirm-import':restoreBackup();break;case'sound':state.sound=!state.sound;if(!save()){state.sound=!state.sound;render();break;}if(state.sound){unlockSound();beep();}render();break;case'install':showDialog(`${dialogTop('Подход на экране «Домой»')}<div class="dialog-copy"><ol><li>Открой ссылку приложения в <b>Safari</b> на iPhone.</li><li>Нажми кнопку <b>«Поделиться»</b> — квадрат со стрелкой вверх.</li><li>Выбери <b>«На экран Домой»</b>, затем <b>«Добавить»</b>.</li><li>Открой «Подход» с новой иконки. На устройствах и в браузерах хранилища могут различаться: для переноса истории используй резервную копию.</li></ol></div><div class="dialog-actions"><button class="btn full" data-action="close">Понятно</button></div>`);break;case'discard':showDialog(`${dialogTop('Отменить тренировку?')}<p class="dialog-copy">Текущие подходы не попадут в историю. Завершённые раньше тренировки сохранятся.</p><div class="dialog-actions"><button class="btn secondary" data-action="close">Продолжить</button><button class="btn danger" data-action="confirm-discard">Отменить</button></div>`);break;case'confirm-discard':{const previous=state.active;state.active=null;if(!save()){state.active=previous;closeDialog();render();break;}closeDialog();go('today');break;}}});
 document.addEventListener('input',event=>{const t=event.target;if(t.matches('[data-set]')&&state.active){const s=state.active.exercises[state.active.index].log[Number(t.dataset.set)];let value=t.value===''?'':Number(t.value);if(value!==''&&(!Number.isFinite(value)||value<0||value>(t.dataset.field==='weight'?2000:1000)||(t.dataset.field==='reps'&&!Number.isInteger(value))))return;if(t.dataset.field==='reps'&&value==='')value=0;s[t.dataset.field]=value;save();}});
-document.addEventListener('change',event=>{if(event.target.id==='exercise-jump'&&state.active){state.active.index=Number(event.target.value);save();render();$('#exercise-jump').focus();}if(event.target.id==='chart-select'){selectedExercise=event.target.value;render();}});
+document.addEventListener('change',event=>{if(event.target.id==='exercise-jump'&&state.active){state.active.index=Number(event.target.value);save();render();$('.shell').scrollTop=0;}if(event.target.id==='chart-select'){selectedExercise=event.target.value;render();}});
 document.addEventListener('submit',event=>{if(event.target.id!=='exercise-form')return;event.preventDefault();saveExercise(event.target);});
 $('#import-file').addEventListener('change',async event=>{const file=event.target.files[0];event.target.value='';if(!file)return;if(file.size>10*1024*1024){toast('Файл слишком большой. Максимум — 10 МБ.');return;}try{const data=JSON.parse(await file.text());if(!validData(data))throw Error('format');pendingImport=data;showDialog(`${dialogTop('Восстановить копию?')}<p class="dialog-copy">В копии ${data.history.length} тренировок. Текущая история и программа будут заменены. Сначала скачай свою копию, если хочешь сохранить текущие записи.</p><div class="dialog-actions"><button class="btn secondary" data-action="close">Назад</button><button class="btn" data-action="confirm-import">Восстановить</button></div>`);}catch(e){toast('Не удалось прочитать копию. Нужен JSON-файл из приложения «Подход».');}});
 $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeDialog();}});
-window.addEventListener('hashchange',()=>{if($('#dialog').open&&(!$('.summary')||page()!=='today'))closeDialog();historyLimit=30;render();window.scrollTo(0,0);$('#app').focus({preventScroll:true});});
+window.addEventListener('hashchange',()=>{if($('#dialog').open&&(!$('.summary')||page()!=='today'))closeDialog();historyLimit=30;render();$('.shell').scrollTop=0;$('#app').focus({preventScroll:true});});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tick();renderTimer();}});
 const extras=[
  ['dbbench','Жим гантелей лёжа','Грудь'],['pushup','Отжимания','Грудь'],['crossover','Сведение рук в кроссовере','Грудь'],['machinepress','Жим в тренажёре','Грудь'],

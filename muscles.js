@@ -84,6 +84,18 @@ const MuscleMap=(()=>{
       <p class="hint-text">${names.includes(e.group)?'Схема ориентировочная. Работа мышц зависит от техники.':'Для этой группы пока нет области на схеме.'}</p>
     </div>`;
   }
+  function plan(exercises){
+    const main=new Set(exercises.map(e=>e.group));
+    const extra=[...new Set(exercises.flatMap(secondary))].filter(name=>!main.has(name));
+    const shade=name=>main.has(name)?'var(--primary-zone)':extra.includes(name)?'var(--helper-zone)':'var(--idle-zone)';
+    return `<div class="muscle-map plan-map">
+      ${figures(shade)}
+      <div class="muscle-key">
+        <div><i></i>Основные группы</div><b>${[...main].map(esc).join(' · ')}</b>
+        ${extra.length?`<div><i class="helper"></i>Также работают</div><b>${extra.join(' · ')}</b>`:''}
+      </div>
+    </div>`;
+  }
   function load(exercises){
     const counts=new Map();
     for(const e of exercises){
@@ -120,5 +132,5 @@ const MuscleMap=(()=>{
       target.scrollIntoView({block:'nearest'});
     }
   });
-  return {exercise,load};
+  return {exercise,load,plan};
 })();
